@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { ActivityLog, Category, Claim, Item, Notification, User } from '../models/index.js';
 import { authenticate, requireAdmin, publicUser, AppError } from '../services/auth.js';
 import { createItem, listItems, getItem, updateItem, deleteItem, submitClaim, reviewClaim, withdrawClaim, confirmHandover, closeItem, recoverLostItem, getStatistics, getPublicStatistics, getPossibleDuplicates, refreshCategoryStatistics, expireReports, id, page } from '../services/core.js';
+import { UIT_LOCATIONS } from '../config/locations.js';
 
 export const api = Router();
 const route = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
@@ -10,6 +11,7 @@ const body = req => req.body && typeof req.body === 'object' && !Array.isArray(r
 const paginate = req => ({ skip: (page(req.query.page) - 1) * 20, limit: 20 });
 
 api.get('/categories', route(async (_req, res) => res.json(await Category.find({ isActive: true }).select('name slug description').sort('name').lean())));
+api.get('/locations', (_req, res) => res.json(UIT_LOCATIONS));
 api.get('/public/stats', route(async (_req, res) => res.json(await getPublicStatistics())));
 api.get('/items', route(async (req, res) => res.json(await listItems(req.query))));
 api.get('/items/active-view', route(async (_req, res) => res.json(await mongoose.connection.db.collection('activeItemsView').find().limit(12).toArray())));

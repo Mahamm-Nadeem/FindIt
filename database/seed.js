@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { connectDatabase } from '../server/config/db.js';
 import { Category, Item, User, Claim } from '../server/models/index.js';
 import { setupDatabase } from './setup.js';
+import { UIT_LOCATIONS } from '../server/config/locations.js';
 
 await connectDatabase();
 try {
@@ -25,8 +26,8 @@ try {
     if (!user) user = await User.create({ ...account, password: seedPassword });
     users.push(user);
   }
-  const campuses = ['FAST NUCES Karachi', 'University of Karachi', 'NED University'];
-  const areas = ['Library', 'Cafeteria', 'Main entrance', 'Computer lab', 'Student center'];
+  const campuses = [UIT_LOCATIONS.university];
+  const areas = UIT_LOCATIONS.campuses[0].buildings[0].areas;
   const examples = ['Black wireless earbuds', 'Blue calculus notebook', 'Silver key ring', 'Brown leather wallet', 'Student ID card', 'Gray laptop bag', 'Green hoodie', 'Cricket bat'];
   const existing = await Item.countDocuments({ 'location.campus': { $in: campuses } });
   if (existing < 100) {
@@ -36,7 +37,7 @@ try {
       return {
         title: examples[i % 8], description: `Reported near the ${areas[i % 5].toLowerCase()}. Distinctive details are available for ownership verification. Report reference ${i + 1}.`,
         type: i % 3 === 0 ? 'lost' : 'found', categoryId: categories[i % 8]._id,
-        reportedBy: users[1 + i % 3]._id, location: { campus: campuses[i % 3], area: areas[i % 5], building: `Block ${String.fromCharCode(65 + i % 4)}` },
+        reportedBy: users[1 + i % 3]._id, location: { campus: campuses[0], area: areas[i % areas.length], building: UIT_LOCATIONS.campuses[0].buildings[0].name },
         occurredAt, expiresAt: new Date(Date.now() + (30 + i % 20) * 86400000),
         color: ['Black', 'Blue', 'Silver', 'Brown'][i % 4], tags: [names[i % 8].toLowerCase(), 'campus'], status: 'active',
         createdAt: occurredAt, updatedAt: occurredAt

@@ -37,7 +37,7 @@ suite('integrated REST workflow on a replica set', () => {
   });
   test('auth, validation, ownership, claim approval and separate handover', async () => {
     const post = (url, token, data = {}) => request(app).post(url).set('Authorization', `Bearer ${token}`).send(data);
-    const report = { title: 'Black wireless earbuds', description: 'A case with a small scratch found beside the campus library.', type: 'found', categoryId: String(category._id), location: { campus: 'FAST Karachi', area: 'Library' }, occurredAt: new Date(Date.now() - 86400000).toISOString(), expiresAt: new Date(Date.now() + 86400000).toISOString() };
+    const report = { title: 'Black wireless earbuds', description: 'A case with a small scratch found beside the campus library.', type: 'found', categoryId: String(category._id), location: { campus: 'UIT University', building: 'VERIFIED_BUILDING_NAME', area: 'VERIFIED_AREA_NAME' }, occurredAt: new Date(Date.now() - 86400000).toISOString(), expiresAt: new Date(Date.now() + 86400000).toISOString() };
     expect((await post('/api/items', claimantToken, { ...report, categoryId: 'invalid' })).status).toBe(400);
     const created = await post('/api/items', ownerToken, report);
     expect(created.status).toBe(201); itemId = created.body._id;

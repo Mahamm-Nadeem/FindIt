@@ -45,4 +45,14 @@ describeWithMongo('real MongoDB foundation', () => {
     expect((await request(app).post('/api/auth/login').send({ email, password: 'wrong' })).status).toBe(401);
     expect((await request(app).post('/api/auth/register').send({ name: 'Again', email, password: 'GoodPassword123' })).status).toBe(409);
   });
+  test('invalid JWT configuration fails before a user is persisted', async () => {
+    const previous = process.env.JWT_SECRET;
+    process.env.JWT_SECRET = 'too-short';
+    const email = `invalid-secret-${Date.now()}@example.test`;
+    const before = await User.countDocuments({ email });
+    const response = await request(app).post('/api/auth/register').send({ name: 'Should Not Persist', email, password: 'GoodPassword123' });
+    expect(response.status).toBe(500);
+    expect(await User.countDocuments({ email })).toBe(before);
+    process.env.JWT_SECRET = previous;
+  });
 });

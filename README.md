@@ -1,5 +1,9 @@
 # FindIt
 
+FindIt is exclusively for **UIT University**. Location data is controlled by `server/config/locations.js`; the repository intentionally uses clearly marked placeholder building/area names until UIT publishes a verified location list. Replace those placeholders in that single configuration file—do not enter arbitrary universities or locations.
+
+For production, use MongoDB Atlas (the local Docker replica set is for development/testing). Set `JWT_SECRET` to at least 32 characters. Registration validates this configuration before saving a user.
+
 A React + Express + MongoDB lost and found application for an ADBMS demonstration. Claim approval and physical handover are separate steps.
 
 Visitors can search and filter public reports by type, category, campus, building, report date and status, sort by date, and see live statistics. Registered users can upload a small PNG/JPEG/WebP item photo, manage reports and claims, read notifications and change their password. Identifying details are kept private for admin review.

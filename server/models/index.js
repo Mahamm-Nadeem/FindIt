@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
+import { isValidUITLocation } from '../config/locations.js';
 
 const { Schema, model } = mongoose;
 const objectId = (ref, required = true) => ({ type: Schema.Types.ObjectId, ref, required });
@@ -40,7 +41,7 @@ categorySchema.index({ isActive: 1 });
 const locationSchema = new Schema({
   campus: requiredText(2, 80), building: { type: String, trim: true, maxlength: 80 },
   area: requiredText(2, 100), description: { type: String, trim: true, maxlength: 200 }
-}, { _id: false });
+}, { _id: false, validate: { validator: isValidUITLocation, message: 'Location must belong to configured UIT University locations' } });
 
 const itemSchema = new Schema({
   title: requiredText(5, 120), description: requiredText(20, 2000),

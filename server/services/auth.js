@@ -6,13 +6,19 @@ export class AppError extends Error {
 }
 
 const publicUser = user => ({ id: user.id, name: user.name, email: user.email, role: user.role, status: user.status });
+export function validateJWTSecret() {
+  if (typeof process.env.JWT_SECRET !== 'string' || process.env.JWT_SECRET.length < 32) {
+    throw new AppError(500, 'Authentication configuration is invalid');
+  }
+  return process.env.JWT_SECRET;
+}
 const issueToken = user => {
-  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters');
-  return jwt.sign({ sub: user.id, ver: user.tokenVersion ?? 0 }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign({ sub: user.id, ver: user.tokenVersion ?? 0 }, validateJWTSecret(), { expiresIn: '7d' });
 };
 
 export async function register({ name, email, password } = {}) {
   if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') throw new AppError(400, 'Name, email, and password are required');
+  validateJWTSecret();
   const user = new User({ name, email, password, role: 'user' });
   await user.save();
   return { user: publicUser(user), token: issueToken(user) };

@@ -10,7 +10,7 @@ const suite = uri ? describe : describe.skip;
 suite('database automation — real replica set', () => {
   let owner, claimant, admin, category, item, created = [];
   const makeItem = async () => {
-    const doc = await Item.create({ title: 'Black wireless earbuds', description: 'Small case with a scratched corner, found near the library.', type: 'found', categoryId: category._id, reportedBy: owner._id, location: { campus: 'FAST Karachi', area: 'Library' }, occurredAt: new Date(Date.now() - 86400000), expiresAt: new Date(Date.now() + 86400000) });
+    const doc = await Item.create({ title: 'Black wireless earbuds', description: 'Small case with a scratched corner, found near the library.', type: 'found', categoryId: category._id, reportedBy: owner._id, location: { campus: 'UIT University', building: 'VERIFIED_BUILDING_NAME', area: 'VERIFIED_AREA_NAME' }, occurredAt: new Date(Date.now() - 86400000), expiresAt: new Date(Date.now() + 86400000) });
     created.push(doc._id); return doc;
   };
   const event = (collection, operationType, doc, status) => ({ _id: { _data: `${collection}-${operationType}-${doc._id}-${Date.now()}` }, operationType, fullDocument: doc, documentKey: { _id: doc._id }, ...(status ? { updateDescription: { updatedFields: { status } } } : {}) });
@@ -120,7 +120,7 @@ suite('database automation — real replica set', () => {
     const target = await makeItem(); target.tags = ['electronics', 'campus']; await target.save();
     const stats = await getStatistics();
     expect(stats.categories.some(row => row._id === category.name)).toBe(true);
-    expect(stats.locations.some(row => row._id === 'FAST Karachi')).toBe(true);
+    expect(stats.locations.some(row => row._id === 'UIT University')).toBe(true);
     expect(stats.tags.some(row => row._id === 'electronics')).toBe(true);
   });
   test('possible duplicates are grouped from actual reports', async () => {

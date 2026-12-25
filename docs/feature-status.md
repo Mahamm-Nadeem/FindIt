@@ -17,3 +17,11 @@ The earlier revision built in Docker and passed 22 tests. The expanded feature r
 ## Optional enhancements still outside this revision
 
 Dark mode, saved items, recently viewed items, inappropriate-listing reports, contact/about/FAQ pages, and loading skeletons. The core loading/empty/error states remain present. Images are embedded as size-limited data URLs for a simple university demo; production deployment should use object storage and upload scanning.
+## Verification status
+
+- UIT-only location validation is implemented in `server/config/locations.js` and enforced by the Item schema.
+- JWT configuration is validated before registration persistence; invalid secrets leave no account behind.
+- Frontend production build: passed with Vite.
+- Local syntax checks: passed.
+- Jest without a replica set: 1 suite passed (3 tests), 2 Mongo-backed suites skipped.
+- Replica-set tests must be run with the existing Docker Compose MongoDB replica set; Docker was not available to this verification environment.
