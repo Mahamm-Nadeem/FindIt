@@ -1,0 +1,58 @@
+{
+  "info": { "name": "FindIt API", "description": "Set baseUrl and token after login. Admin endpoints need an admin token.", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [ { "key": "baseUrl", "value": "http://localhost:4000/api" }, { "key": "token", "value": "" }, { "key": "itemId", "value": "" }, { "key": "claimId", "value": "" }, { "key": "categoryId", "value": "" } ],
+  "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+  "item": [
+    { "name": "Authentication", "item": [
+      { "name": "Register", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"name\":\"Ayesha Khan\",\"email\":\"ayesha@example.test\",\"password\":\"StrongPassword123\"}"}, "url": "{{baseUrl}}/auth/register" } },
+      { "name": "Login", "event": [{"listen":"test","script":{"exec":["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"]}}], "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"email\":\"ayesha@example.test\",\"password\":\"StrongPassword123\"}"}, "url": "{{baseUrl}}/auth/login" } },
+      { "name": "Current user", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } }
+    ]},
+    { "name": "Public", "item": [
+      { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+      { "name": "Categories", "request": { "method": "GET", "url": "{{baseUrl}}/categories" } },
+      { "name": "Browse", "request": { "method": "GET", "url": "{{baseUrl}}/items?type=found&page=1" } },
+      { "name": "Advanced browse", "request": { "method": "GET", "url": "{{baseUrl}}/items?campus=FAST%20Karachi&status=active&sort=oldest&page=1" } },
+      { "name": "Public statistics", "request": { "method": "GET", "url": "{{baseUrl}}/public/stats" } },
+      { "name": "Active items standard view", "request": { "method": "GET", "url": "{{baseUrl}}/items/active-view" } },
+      { "name": "Item detail", "request": { "method": "GET", "url": "{{baseUrl}}/items/{{itemId}}" } }
+    ]},
+    { "name": "User", "item": [
+      { "name": "Profile", "request": { "method": "GET", "url": "{{baseUrl}}/users/me" } },
+      { "name": "My dashboard counts", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/summary" } },
+      { "name": "My activity", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/activity" } },
+      { "name": "Update profile", "request": { "method": "PATCH", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"name\":\"Ayesha Khan\"}"}, "url": "{{baseUrl}}/users/me" } },
+      { "name": "My reports", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/items" } },
+      { "name": "My claims", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/claims" } },
+      { "name": "Create report", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"title\":\"Black wireless earbuds\",\"description\":\"Found in the library near the entrance, small scratched case.\",\"type\":\"found\",\"categoryId\":\"{{categoryId}}\",\"location\":{\"campus\":\"FAST Karachi\",\"area\":\"Library\"},\"occurredAt\":\"2026-12-20T12:00:00.000Z\",\"expiresAt\":\"2027-02-20T12:00:00.000Z\"}"}, "url": "{{baseUrl}}/items" } },
+      { "name": "Edit report", "request": { "method": "PATCH", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"title\":\"Black earbuds in case\"}"}, "url": "{{baseUrl}}/items/{{itemId}}" } },
+      { "name": "Delete report", "request": { "method": "DELETE", "url": "{{baseUrl}}/items/{{itemId}}" } },
+      { "name": "Submit claim", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"ownershipDescription\":\"The case has a mark on its left side.\",\"proofDescription\":\"I can show the receipt and serial number.\"}"}, "url": "{{baseUrl}}/items/{{itemId}}/claims" } },
+      { "name": "Withdraw claim", "request": { "method": "PATCH", "url": "{{baseUrl}}/claims/{{claimId}}/withdraw" } },
+      { "name": "Confirm handover", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"note\":\"Handed over at the security desk\"}"}, "url": "{{baseUrl}}/items/{{itemId}}/handover" } },
+      { "name": "Close report", "request": { "method": "POST", "url": "{{baseUrl}}/items/{{itemId}}/close" } },
+      { "name": "Recover lost item", "request": { "method": "POST", "url": "{{baseUrl}}/items/{{itemId}}/recover-lost" } },
+      { "name": "Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/notifications" } },
+      { "name": "Mark all notifications read", "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/read-all" } },
+      { "name": "Mark read", "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/{{notificationId}}/read" } }
+    ]},
+    { "name": "Admin", "item": [
+      { "name": "Check role", "request": { "method": "GET", "url": "{{baseUrl}}/admin/check" } },
+      { "name": "Users", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+      { "name": "Suspend user", "request": { "method": "PATCH", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"status\":\"suspended\"}"}, "url": "{{baseUrl}}/admin/users/{{userId}}/status" } },
+      { "name": "Items", "request": { "method": "GET", "url": "{{baseUrl}}/admin/items" } },
+      { "name": "Possible duplicate reports", "request": { "method": "GET", "url": "{{baseUrl}}/admin/duplicates" } },
+      { "name": "Claims", "request": { "method": "GET", "url": "{{baseUrl}}/admin/claims" } },
+      { "name": "Approve claim", "request": { "method": "PATCH", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"status\":\"approved\",\"reviewNote\":\"Ownership verified\"}"}, "url": "{{baseUrl}}/admin/claims/{{claimId}}" } },
+      { "name": "All categories", "request": { "method": "GET", "url": "{{baseUrl}}/admin/categories" } },
+      { "name": "Create category", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"name\":\"Electronics\",\"slug\":\"electronics\"}"}, "url": "{{baseUrl}}/admin/categories" } },
+      { "name": "Update category", "request": { "method": "PATCH", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"isActive\":false}"}, "url": "{{baseUrl}}/admin/categories/{{categoryId}}" } },
+      { "name": "Delete unused category", "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/categories/{{categoryId}}" } },
+      { "name": "Analytics", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics" } },
+      { "name": "Refresh statistics", "request": { "method": "POST", "url": "{{baseUrl}}/admin/analytics/refresh" } },
+      { "name": "Materialized statistics", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/materialized" } },
+      { "name": "Activity", "request": { "method": "GET", "url": "{{baseUrl}}/admin/activity" } },
+      { "name": "Expire reports", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"ordered\":false}"}, "url": "{{baseUrl}}/admin/maintenance/expire" } }
+    ]}
+  ]
+}
